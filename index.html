@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIME BD</title>
+<style>
+:root{--bg:#0b0b12;--panel:#151522;--panel2:#1d1b2c;--text:#f5f3ff;--muted:#aaa6bd;--accent:#a855f7;--accent2:#6d28d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0b12ed;border-bottom:1px solid #29243a;padding:15px 5%;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:#c084fc}
+nav{display:flex;gap:15px;flex:1;flex-wrap:wrap}button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--accent2);color:white;cursor:pointer;font-weight:700}
+button:hover,.btn:hover{background:var(--accent)}nav button{background:transparent;color:#ddd;padding:8px}
+input,textarea,select{width:100%;padding:11px;border-radius:8px;border:1px solid #39334d;background:#100f19;color:white;margin:6px 0 12px}
+.hero{padding:55px 6%;background:linear-gradient(90deg,#170d29dd,#170d2988),radial-gradient(circle at 80% 30%,#7028a5,#171027 55%);min-height:235px}
+.hero h1{font-size:clamp(32px,6vw,54px);margin:0 0 12px}.hero p{color:#ddd;max-width:560px;line-height:1.6}
+main{padding:28px 5%}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.toolbar input{max-width:360px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid #29243a;border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.poster{height:205px;background:linear-gradient(145deg,#38204d,#151522);display:flex;align-items:center;justify-content:center;color:#d8b4fe;font-size:40px}
+.poster img{width:100%;height:100%;object-fit:cover}.cardbody{padding:12px}.card h3{font-size:15px;margin:0 0 7px}.meta{font-size:12px;color:var(--muted)}
+section h2{margin:0 0 16px}.empty{color:var(--muted);padding:25px;background:var(--panel);border-radius:10px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.box{background:var(--panel);border:1px solid #3a3150;border-radius:14px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.close{float:right;background:#342b45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.detail-poster{width:120px;height:160px;object-fit:cover;border-radius:9px;float:left;margin:0 15px 10px 0}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid #29243a;margin-top:35px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:600px){header{gap:10px}.logo{width:100%}nav{order:3;width:100%}.hero{padding:38px 6%}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ANIME <span>BD</span></div>
+  <nav>
+    <button onclick="showAll()">Home</button><button onclick="filterType('Series')">Anime Series</button>
+    <button onclick="filterType('Movie')">Anime Movies</button><button onclick="filterType('Chinese')">Chinese Anime</button>
+  </nav>
+  <button onclick="openAdmin()">Admin Panel</button>
+</header>
+<div class="hero">
+  <h1>Discover Your Next Anime</h1>
+  <p>Explore anime series and movies, find your favourites, and access authorized viewing or download links.</p>
+  <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Explore Anime</button>
+</div>
+<main id="catalog">
+  <div class="toolbar">
+    <h2 style="margin:0;flex:1">Anime Library</h2>
+    <input id="search" placeholder="Search anime..." oninput="render()">
+    <select id="genre" onchange="render()" style="max-width:180px;margin:0"><option value="">All categories</option><option>Japanese</option><option>Chinese</option><option>Other</option></select>
+  </div>
+  <div id="grid" class="grid"></div>
+</main>
+<footer>© <span id="year"></span> ANIME BD · Use only content you own or are authorized to distribute.</footer>
+
+<div class="modal" id="adminModal"><div class="box">
+  <button class="close" onclick="closeModal('adminModal')">Close</button><h2>Admin Panel</h2>
+  <p class="note">Demo admin panel: entries are saved in this browser only. It is not protected by a real login and is not suitable for a public production site.</p>
+  <form id="animeForm">
+    <label>Anime title</label><input id="title" required maxlength="90" placeholder="e.g. My Anime Title">
+    <div class="row"><div><label>Origin</label><select id="origin"><option>Japanese</option><option>Chinese</option><option>Other</option></select></div>
+    <div><label>Type</label><select id="type"><option>Series</option><option>Movie</option></select></div></div>
+    <label>Genre</label><input id="genres" placeholder="Action, Fantasy">
+    <label>Poster image URL (optional)</label><input id="poster" type="url" placeholder="https://...">
+    <label>Description</label><textarea id="description" rows="3" placeholder="Short description"></textarea>
+    <label>Authorized watch / download URL</label><input id="link" type="url" placeholder="https://..." required>
+    <button type="submit">Add Anime</button>
+  </form>
+  <hr style="border-color:#39334d"><h3>Manage entries</h3><div id="manage"></div>
+</div></div>
+
+<div class="modal" id="detailModal"><div class="box">
+  <button class="close" onclick="closeModal('detailModal')">Close</button><div id="detail"></div>
+</div></div>
+<script>
+const KEY='anime_bd_catalog_v1';
+const samples=[
+ {id:1,title:'Sample Anime One',origin:'Japanese',type:'Series',genres:'Adventure, Fantasy',description:'A sample listing to demonstrate the ANIME BD layout. Replace it with content you are authorized to share.',link:'https://example.com',poster:''},
+ {id:2,title:'Sample Anime Movie',origin:'Japanese',type:'Movie',genres:'Drama',description:'A sample movie entry. Add your own authorized viewing or download destination in the Admin Panel.',link:'https://example.com',poster:''},
+ {id:3,title:'Sample Chinese Animation',origin:'Chinese',type:'Series',genres:'Action',description:'A sample Chinese animation listing for the demo catalogue.',link:'https://example.com',poster:''}
+];
+let items=JSON.parse(localStorage.getItem(KEY)||'null')||samples;
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render();manage()}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function validUrl(u){try{let x=new URL(u);return ['http:','https:'].includes(x.protocol)}catch(e){return false}}
+function render(){
+ let q=document.getElementById('search').value.toLowerCase(),g=document.getElementById('genre').value;
+ let type=window.currentType||'';
+ let list=items.filter(a=>(a.title+' '+a.genres+' '+a.description).toLowerCase().includes(q)&&(!g||a.origin===g)&&(!type||a.type===type));
+ document.getElementById('grid').innerHTML=list.length?list.map(a=>`<article class="card" onclick="details(${a.id})"><div class="poster">${a.poster&&validUrl(a.poster)?`<img src="${safe(a.poster)}" alt="">`:'🎌'}</div><div class="cardbody"><h3>${safe(a.title)}</h3><div class="meta">${safe(a.origin)} · ${safe(a.type)}</div></div></article>`).join(''):'<div class="empty">No anime found. Try another search or add entries in the Admin Panel.</div>';
+}
+function showAll(){window.currentType='';document.getElementById('genre').value='';render()}
+function filterType(t){window.currentType=t;render();document.getElementById('catalog').scrollIntoView({behavior:'smooth'})}
+function openAdmin(){document.getElementById('adminModal').style.display='flex';manage()}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function manage(){let el=document.getElementById('manage');if(!el)return;el.innerHTML=items.map(a=>`<div style="padding:9px 0;border-bottom:1px solid #39334d">${safe(a.title)} <button style="float:right;background:#8b2635" onclick="removeAnime(${a.id})">Delete</button></div>`).join('')||'<p class="note">No entries yet.</p>'}
+function removeAnime(id){if(confirm('Delete this anime entry?')){items=items.filter(a=>a.id!==id);save()}}
+function details(id){let a=items.find(x=>x.id===id);if(!a)return;document.getElementById('detail').innerHTML=`<h2>${safe(a.title)}</h2>${a.poster&&validUrl(a.poster)?`<img class="detail-poster" src="${safe(a.poster)}" alt="">`:''}<p class="meta">${safe(a.origin)} · ${safe(a.type)} · ${safe(a.genres)}</p><p>${safe(a.description)}</p><p><a class="btn" href="${safe(a.link)}" target="_blank" rel="noopener noreferrer">Open authorized link ↗</a></p><div style="clear:both"></div>`;document.getElementById('detailModal').style.display='flex'}
+document.getElementById('animeForm').addEventListener('submit',e=>{
+ e.preventDefault();let link=document.getElementById('link').value.trim(),poster=document.getElementById('poster').value.trim();
+ if(!validUrl(link)||(poster&&!validUrl(poster))){alert('Please enter valid http/https links.');return}
+ items.unshift({id:Date.now(),title:document.getElementById('title').value.trim(),origin:document.getElementById('origin').value,type:document.getElementById('type').value,genres:document.getElementById('genres').value.trim(),description:document.getElementById('description').value.trim(),poster,link});
+ save();e.target.reset();alert('Anime added!');});
+document.getElementById('year').textContent=new Date().getFullYear();render();
+</script>
+</body></html>
